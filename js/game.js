@@ -9,6 +9,8 @@ let collectibles = [];
 let currentLevelNumber = 1;
 let score = 0;
 let boostTokensCollected = 0;
+let levelStartScore = 0;
+let levelStartBoostTokens = 0;
 let timeRemaining = null;
 
 let gameRunning = false;
@@ -17,7 +19,12 @@ let animationFrameId = null;
 let lastFrameTime = null;
 let timerAccumulator = 0;
 
-function loadSelectedLevel(levelNumber) {
+function loadSelectedLevel(levelNumber, saveProgressCheckpoint = true) {
+	if (saveProgressCheckpoint) {
+		levelStartScore = score;
+		levelStartBoostTokens = boostTokensCollected;
+	}
+
 	activeLevel = loadLevel(levelNumber);
 	currentLevelNumber = activeLevel.number;
 	platforms = activeLevel.platforms;
@@ -28,6 +35,8 @@ function loadSelectedLevel(levelNumber) {
 
 	updateLevel(currentLevelNumber);
 	updateTimer(timeRemaining ?? 0);
+	updateScore(score);
+	updateBoostTokens(boostTokensCollected);
 }
 
 function clearCanvas() {
@@ -155,11 +164,9 @@ function restartGame() {
 
 	keysPressed.clear();
 	gameState = "ready";
-	score = 0;
-	boostTokensCollected = 0;
-	updateScore(score);
-	updateBoostTokens(boostTokensCollected);
-	loadSelectedLevel(levelToRestart);
+	score = levelStartScore;
+	boostTokensCollected = levelStartBoostTokens;
+	loadSelectedLevel(levelToRestart, false);
 	hideGameMessages();
 	drawGame();
 	startGame();
