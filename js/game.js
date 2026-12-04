@@ -14,7 +14,7 @@ let timeRemaining = null;
 let gameRunning = false;
 let animationFrameId = null;
 let lastFrameTime = null;
-let lastDisplayedTimerSecond = null;
+let timerAccumulator = 0;
 
 function loadSelectedLevel(levelNumber) {
 	activeLevel = loadLevel(levelNumber);
@@ -23,7 +23,7 @@ function loadSelectedLevel(levelNumber) {
 	collectibles = activeLevel.collectibles;
 	player = new Player();
 	timeRemaining = activeLevel.timeLimit;
-	lastDisplayedTimerSecond = Math.ceil(timeRemaining ?? 0);
+	timerAccumulator = 0;
 
 	updateLevel(currentLevelNumber);
 	updateTimer(timeRemaining ?? 0);
@@ -35,10 +35,12 @@ function clearCanvas() {
 
 function updateGame(deltaSeconds) {
 	if (activeLevel.timeLimit !== null) {
-		timeRemaining = Math.max(0, timeRemaining - deltaSeconds);
-		const displayedTimerSecond = Math.ceil(timeRemaining);
-		if (displayedTimerSecond !== lastDisplayedTimerSecond) {
-			lastDisplayedTimerSecond = displayedTimerSecond;
+		timerAccumulator += deltaSeconds;
+		const elapsedWholeSeconds = Math.floor(timerAccumulator);
+
+		if (elapsedWholeSeconds > 0) {
+			timerAccumulator -= elapsedWholeSeconds;
+			timeRemaining = Math.max(0, timeRemaining - elapsedWholeSeconds);
 			updateTimer(timeRemaining);
 		}
 
@@ -124,6 +126,7 @@ function startGame() {
 }
 
 function restartGame() {
+	const levelToRestart = currentLevelNumber;
 	gameRunning = false;
 
 	if (animationFrameId !== null) {
@@ -136,7 +139,7 @@ function restartGame() {
 	boostTokensCollected = 0;
 	updateScore(score);
 	updateBoostTokens(boostTokensCollected);
-	loadSelectedLevel(1);
+	loadSelectedLevel(levelToRestart);
 	hideGameMessages();
 	drawGame();
 	startGame();
