@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Turbo Hopper</title>
+	<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+	<main class="game-container">
+		<header class="game-header">
+			<h1>Turbo Hopper</h1>
+			<section class="game-hud" aria-label="Game status">
+				<p>Score: <output id="score">0</output></p>
+				<p>Timer: <output id="timer">0</output></p>
+				<p>Level: <output id="level">1</output></p>
+				<p>Boost Tokens: <output id="boostTokens">0</output></p>
+			</section>
+		</header>
+
+		<canvas id="gameCanvas" width="900" height="600" aria-label="Turbo Hopper game area">
+			Your browser does not support the HTML5 canvas.
+		</canvas>
+
+		<section class="game-controls" aria-label="Game controls">
+			<button id="startGameButton" type="button">Start Game</button>
+			<button id="restartButton" type="button">Restart</button>
+		</section>
+
+		<section id="gameMessage" class="game-message" aria-live="polite" aria-atomic="true">
+			<p id="winMessage" hidden>You Win!</p>
+			<p id="gameOverMessage" hidden>Game Over</p>
+		</section>
+	</main>
+
+	<script src="player.js" defer></script>
+	<script src="platforms.js" defer></script>
+	<script src="collectibles.js" defer></script>
+	<script src="levels.js" defer></script>
+	<script src="ui.js" defer></script>
+	<script src="game.js" defer></script>
+</body>
+</html>
