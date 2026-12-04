@@ -195,6 +195,27 @@ document.getElementById("restartButton").addEventListener("click", restartGame);
 window.addEventListener("keydown", handleKeyDown);
 window.addEventListener("keyup", handleKeyUp);
 
+function addTouchControl(buttonId, key) {
+    const button = document.getElementById(buttonId);
+
+    button.addEventListener("touchstart", (event) => {
+        event.preventDefault();
+        keysPressed.add(key);
+    });
+
+    button.addEventListener("touchend", (event) => {
+        event.preventDefault();
+        keysPressed.delete(key);
+    });
+
+    button.addEventListener("touchcancel", () => {
+        keysPressed.delete(key);
+    });
+}
+
+addTouchControl("leftButton", "ArrowLeft");
+addTouchControl("rightButton", "ArrowRight");
+addTouchControl("jumpButton", "Space");
 loadSelectedLevel(1);
 updateScore(score);
 updateBoostTokens(boostTokensCollected);
