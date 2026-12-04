@@ -2,15 +2,70 @@ const canvas = document.getElementById("gameCanvas");
 const context = canvas.getContext("2d");
 const keysPressed = new Set();
 
+let player;
+let activeLevel;
+let platforms = [];
+let collectibles = [];
+let currentLevelNumber = 1;
+let score = 0;
+let boostTokensCollected = 0;
+let timeRemaining = null;
+
 let gameRunning = false;
 let animationFrameId = null;
+let lastFrameTime = null;
+
+function loadSelectedLevel(levelNumber) {
+	activeLevel = loadLevel(levelNumber);
+	currentLevelNumber = activeLevel.number;
+	platforms = activeLevel.platforms;
+	collectibles = activeLevel.collectibles;
+	player = new Player();
+	timeRemaining = activeLevel.timeLimit;
+
+	updateLevel(currentLevelNumber);
+	updateTimer(timeRemaining ?? 0);
+}
 
 function clearCanvas() {
 	context.clearRect(0, 0, canvas.width, canvas.height);
 }
 
-function updateGame() {
-	// Game rules and player movement will be added here later.
+function updateGame(deltaSeconds) {
+	if (activeLevel.timeLimit !== null) {
+		timeRemaining = Math.max(0, timeRemaining - deltaSeconds);
+		updateTimer(timeRemaining);
+
+		if (timeRemaining === 0) {
+			gameRunning = false;
+			showGameOverMessage();
+			return;
+		}
+	}
+
+	platforms.forEach((platform) => platform.update());
+	player.update(keysPressed, canvas.width, canvas.height, platforms);
+
+	collectibles.forEach((collectible) => {
+		const wasCollected = collectible.collected;
+		collectible.update(player);
+
+		if (!wasCollected && collectible.collected) {
+			score += 100;
+			boostTokensCollected += 1;
+			updateScore(score);
+			updateBoostTokens(boostTokensCollected);
+		}
+	});
+
+	if (collectibles.every((collectible) => collectible.collected)) {
+		if (currentLevelNumber < 2) {
+			loadSelectedLevel(currentLevelNumber + 1);
+		} else {
+			gameRunning = false;
+			showWinMessage();
+		}
+	}
 }
 
 function drawGame() {
@@ -24,16 +79,25 @@ function drawGame() {
 	context.textAlign = "center";
 	context.textBaseline = "middle";
 	context.fillText("Turbo Hopper", canvas.width / 2, canvas.height / 2);
+
+	platforms.forEach((platform) => platform.draw(context));
+	collectibles.forEach((collectible) => collectible.draw(context));
+	player.draw(context);
 }
 
-function gameLoop() {
+function gameLoop(timestamp) {
 	if (!gameRunning) {
 		return;
 	}
 
-	updateGame();
+	const deltaSeconds = lastFrameTime === null ? 0 : (timestamp - lastFrameTime) / 1000;
+	lastFrameTime = timestamp;
+	updateGame(deltaSeconds);
 	drawGame();
-	animationFrameId = requestAnimationFrame(gameLoop);
+
+	if (gameRunning) {
+		animationFrameId = requestAnimationFrame(gameLoop);
+	}
 }
 
 function startGame() {
@@ -41,8 +105,10 @@ function startGame() {
 		return;
 	}
 
+	hideGameMessages();
 	gameRunning = true;
-	gameLoop();
+	lastFrameTime = null;
+	animationFrameId = requestAnimationFrame(gameLoop);
 }
 
 function restartGame() {
@@ -53,6 +119,13 @@ function restartGame() {
 		animationFrameId = null;
 	}
 
+	keysPressed.clear();
+	score = 0;
+	boostTokensCollected = 0;
+	updateScore(score);
+	updateBoostTokens(boostTokensCollected);
+	loadSelectedLevel(1);
+	hideGameMessages();
 	drawGame();
 	startGame();
 }
@@ -60,9 +133,11 @@ function restartGame() {
 function handleKeyDown(event) {
 	keysPressed.add(event.code);
 
-	if (event.code === "Space" && !gameRunning) {
+	if (event.code === "Space") {
 		event.preventDefault();
-		startGame();
+		if (!gameRunning) {
+			startGame();
+		}
 	}
 }
 
@@ -75,4 +150,7 @@ document.getElementById("restartButton").addEventListener("click", restartGame);
 window.addEventListener("keydown", handleKeyDown);
 window.addEventListener("keyup", handleKeyUp);
 
+loadSelectedLevel(1);
+updateScore(score);
+updateBoostTokens(boostTokensCollected);
 drawGame();
