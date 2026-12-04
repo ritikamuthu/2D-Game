@@ -11,12 +11,21 @@ class Player {
 		this.jumpStrength = -12;
 		this.isOnGround = false;
 		this.jumpWasPressed = false;
+		this.standingPlatform = null;
 	}
 
-	update(keysPressed, canvasWidth, canvasHeight) {
+	update(keysPressed, canvasWidth, canvasHeight, platforms = []) {
 		const movingLeft = keysPressed.has("ArrowLeft") || keysPressed.has("KeyA");
 		const movingRight = keysPressed.has("ArrowRight") || keysPressed.has("KeyD");
 		const jumpPressed = keysPressed.has("Space");
+		const shouldJump = jumpPressed && !this.jumpWasPressed && this.isOnGround;
+
+		this.jumpWasPressed = jumpPressed;
+
+		if (this.standingPlatform) {
+			this.x += this.standingPlatform.x - this.standingPlatform.previousX;
+			this.y += this.standingPlatform.y - this.standingPlatform.previousY;
+		}
 
 		if (movingLeft && !movingRight) {
 			this.x -= this.speed;
@@ -26,20 +35,66 @@ class Player {
 
 		this.x = Math.max(0, Math.min(this.x, canvasWidth - this.width));
 
-		if (jumpPressed && !this.jumpWasPressed && this.isOnGround) {
+		if (shouldJump) {
 			this.verticalVelocity = this.jumpStrength;
+			this.isOnGround = false;
+			this.standingPlatform = null;
+		} else if (this.standingPlatform) {
+			const platform = this.standingPlatform;
+			const overlapsPlatform = this.x + this.width > platform.x && this.x < platform.x + platform.width;
+
+			if (overlapsPlatform) {
+				this.y = platform.y - this.height;
+				this.verticalVelocity = 0;
+				this.isOnGround = true;
+				return;
+			}
+
+			this.standingPlatform = null;
 			this.isOnGround = false;
 		}
 
-		this.jumpWasPressed = jumpPressed;
+		const previousBottom = this.y + this.height;
 		this.verticalVelocity += this.gravity;
 		this.y += this.verticalVelocity;
+
+		let landingPlatform = null;
+		for (const platform of platforms) {
+			const previousPlatformY = platform.previousY ?? platform.y;
+			const platformVerticalSpeed = platform.y - previousPlatformY;
+			const wasAbovePlatform = previousBottom <= previousPlatformY;
+			const reachedPlatformTop = this.y + this.height >= platform.y;
+			const overlapsPlatform = this.x + this.width > platform.x && this.x < platform.x + platform.width;
+			const isMovingDownRelativeToPlatform = this.verticalVelocity >= platformVerticalSpeed;
+
+			if (
+				wasAbovePlatform &&
+				reachedPlatformTop &&
+				overlapsPlatform &&
+				isMovingDownRelativeToPlatform &&
+				(!landingPlatform || platform.y < landingPlatform.y)
+			) {
+				landingPlatform = platform;
+			}
+		}
+
+		if (landingPlatform) {
+			this.y = landingPlatform.y - this.height;
+			this.verticalVelocity = 0;
+			this.isOnGround = true;
+			this.standingPlatform = landingPlatform;
+			return;
+		}
 
 		const groundY = canvasHeight - this.height;
 		if (this.y >= groundY) {
 			this.y = groundY;
 			this.verticalVelocity = 0;
 			this.isOnGround = true;
+			this.standingPlatform = null;
+		} else {
+			this.isOnGround = false;
+			this.standingPlatform = null;
 		}
 	}
 
