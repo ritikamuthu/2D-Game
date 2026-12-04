@@ -14,6 +14,7 @@ let timeRemaining = null;
 let gameRunning = false;
 let animationFrameId = null;
 let lastFrameTime = null;
+let lastDisplayedTimerSecond = null;
 
 function loadSelectedLevel(levelNumber) {
 	activeLevel = loadLevel(levelNumber);
@@ -22,6 +23,7 @@ function loadSelectedLevel(levelNumber) {
 	collectibles = activeLevel.collectibles;
 	player = new Player();
 	timeRemaining = activeLevel.timeLimit;
+	lastDisplayedTimerSecond = Math.ceil(timeRemaining ?? 0);
 
 	updateLevel(currentLevelNumber);
 	updateTimer(timeRemaining ?? 0);
@@ -34,7 +36,11 @@ function clearCanvas() {
 function updateGame(deltaSeconds) {
 	if (activeLevel.timeLimit !== null) {
 		timeRemaining = Math.max(0, timeRemaining - deltaSeconds);
-		updateTimer(timeRemaining);
+		const displayedTimerSecond = Math.ceil(timeRemaining);
+		if (displayedTimerSecond !== lastDisplayedTimerSecond) {
+			lastDisplayedTimerSecond = displayedTimerSecond;
+			updateTimer(timeRemaining);
+		}
 
 		if (timeRemaining === 0) {
 			gameRunning = false;
