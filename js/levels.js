@@ -33,7 +33,7 @@ const LEVEL_DATA = {
 		platforms: [
 			{ x: 55, y: 520, width: 180, height: 16, speed: 0, minPosition: 55, maxPosition: 55 },
 			{ x: 250, y: 455, width: 145, height: 16, speed: 0.6, minPosition: 225, maxPosition: 365 },
-			{ x: 485, y: 395, width: 145, height: 16, speed: 0, minPosition: 485, maxPosition: 485 },
+			{ x: 485, y: 395, width: 145, height: 16, speed: 0.4, minPosition: 465, maxPosition: 510 },
 			{
 				x: 690,
 				y: 330,
@@ -46,10 +46,14 @@ const LEVEL_DATA = {
 			}
 		],
 		collectibles: [
-			{ x: 135, y: 500 },
-			{ x: 315, y: 435 },
-			{ x: 555, y: 375 },
-			{ x: 755, y: 310 }
+			{ x: 170, y: 500 },
+			{ x: 205, y: 500 },
+			{ x: 280, y: 435 },
+			{ x: 350, y: 435 },
+			{ x: 515, y: 375 },
+			{ x: 590, y: 375 },
+			{ x: 720, y: 310 },
+			{ x: 800, y: 310 }
 		]
 	},
 	2: {

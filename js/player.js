@@ -86,16 +86,8 @@ class Player {
 			return;
 		}
 
-		const groundY = canvasHeight - this.height;
-		if (this.y >= groundY) {
-			this.y = groundY;
-			this.verticalVelocity = 0;
-			this.isOnGround = true;
-			this.standingPlatform = null;
-		} else {
-			this.isOnGround = false;
-			this.standingPlatform = null;
-		}
+		this.isOnGround = false;
+		this.standingPlatform = null;
 	}
 
 	draw(context) {

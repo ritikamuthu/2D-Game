@@ -46,6 +46,12 @@ function updateGame(deltaSeconds) {
 	platforms.forEach((platform) => platform.update());
 	player.update(keysPressed, canvas.width, canvas.height, platforms);
 
+	if (player.y > canvas.height) {
+		gameRunning = false;
+		showGameOverMessage();
+		return;
+	}
+
 	collectibles.forEach((collectible) => {
 		const wasCollected = collectible.collected;
 		collectible.update(player);

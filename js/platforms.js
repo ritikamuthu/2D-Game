@@ -2,6 +2,8 @@ class Platform {
 	constructor(x, y, width = 140, height = 16, options = {}) {
 		this.x = x;
 		this.y = y;
+		this.previousX = x;
+		this.previousY = y;
 		this.width = width;
 		this.height = height;
 		this.color = options.color ?? "#68f0ff";
@@ -15,6 +17,9 @@ class Platform {
 	}
 
 	update() {
+		this.previousX = this.x;
+		this.previousY = this.y;
+
 		const isHorizontal = this.movementAxis === "horizontal";
 		const currentPosition = isHorizontal ? this.x : this.y;
 		const nextPosition = currentPosition + this.speed * this.direction;
