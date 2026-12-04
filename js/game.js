@@ -12,6 +12,7 @@ let boostTokensCollected = 0;
 let timeRemaining = null;
 
 let gameRunning = false;
+let gameState = "ready";
 let animationFrameId = null;
 let lastFrameTime = null;
 let timerAccumulator = 0;
@@ -46,7 +47,8 @@ function updateGame(deltaSeconds) {
 
 		if (timeRemaining === 0) {
 			gameRunning = false;
-			showGameOverMessage();
+			gameState = "gameOver";
+			showGameOverMessage(score);
 			return;
 		}
 	}
@@ -56,7 +58,8 @@ function updateGame(deltaSeconds) {
 
 	if (player.y > canvas.height) {
 		gameRunning = false;
-		showGameOverMessage();
+		gameState = "gameOver";
+		showGameOverMessage(score);
 		return;
 	}
 
@@ -73,11 +76,13 @@ function updateGame(deltaSeconds) {
 	});
 
 	if (collectibles.every((collectible) => collectible.collected)) {
-		if (currentLevelNumber < 2) {
-			loadSelectedLevel(currentLevelNumber + 1);
+		gameRunning = false;
+		if (currentLevelNumber === 1) {
+			gameState = "levelComplete";
+			showWinMessage(score);
 		} else {
-			gameRunning = false;
-			showWinMessage();
+			gameState = "victory";
+			showFinalVictoryMessage(score);
 		}
 	}
 }
@@ -115,14 +120,28 @@ function gameLoop(timestamp) {
 }
 
 function startGame() {
-	if (gameRunning) {
+	if (gameRunning || gameState !== "ready") {
 		return;
 	}
 
 	hideGameMessages();
+	gameState = "playing";
 	gameRunning = true;
 	lastFrameTime = null;
 	animationFrameId = requestAnimationFrame(gameLoop);
+}
+
+function continueToNextLevel() {
+	if (gameState !== "levelComplete") {
+		return;
+	}
+
+	keysPressed.clear();
+	loadSelectedLevel(2);
+	gameState = "ready";
+	hideGameMessages();
+	drawGame();
+	startGame();
 }
 
 function restartGame() {
@@ -135,6 +154,7 @@ function restartGame() {
 	}
 
 	keysPressed.clear();
+	gameState = "ready";
 	score = 0;
 	boostTokensCollected = 0;
 	updateScore(score);
@@ -150,7 +170,9 @@ function handleKeyDown(event) {
 
 	if (event.code === "Space") {
 		event.preventDefault();
-		if (!gameRunning) {
+		if (gameState === "levelComplete") {
+			continueToNextLevel();
+		} else if (gameState === "ready") {
 			startGame();
 		}
 	}
@@ -161,6 +183,7 @@ function handleKeyUp(event) {
 }
 
 document.getElementById("startGameButton").addEventListener("click", startGame);
+document.getElementById("continueButton").addEventListener("click", continueToNextLevel);
 document.getElementById("restartButton").addEventListener("click", restartGame);
 window.addEventListener("keydown", handleKeyDown);
 window.addEventListener("keyup", handleKeyUp);
